@@ -1,0 +1,12 @@
+{
+  "routes": {
+    "/": { "ttl": 3600, "strategy": "cache-first" },
+    "/about": { "ttl": 86400, "strategy": "cache-first" },
+    "/blog/*": { "ttl": 600, "strategy": "stale-while-revalidate" },
+    "/api/*": { "ttl": 0, "strategy": "network-only" }
+  },
+  "default": {
+    "ttl": 300,
+    "strategy": "cache-first"
+  }
+}

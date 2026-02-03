@@ -1,0 +1,71 @@
+---
+export const prerender = false; // Dynamic page
+
+import HeartButton from '../../components/HeartButton';
+
+const { slug } = Astro.params;
+const posts: Record<string, { title: string; content: string }> = {
+  'post-1': { title: 'First Post', content: 'Hello World' },
+  'post-2': { title: 'Second Post', content: 'Astro is awesome' },
+};
+const post = slug ? posts[slug] : undefined;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{post?.title ?? 'Post'}</title>
+  </head>
+  <body>
+    {post ? (
+      <>
+        <h1>{post.title}</h1>
+        <p>{post.content}</p>
+        <p>Generated at: {new Date().toISOString()}</p>
+        <div class="actions">
+          <HeartButton client:load />
+          <button type="button" id="copy-link-btn">Copy link</button>
+        </div>
+      </>
+    ) : (
+      <h1>Post not found</h1>
+    )}
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', function () {
+        var copyBtn = document.getElementById('copy-link-btn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            navigator.clipboard.writeText(window.location.href).then(function () {
+              copyBtn.textContent = 'Copied!';
+              setTimeout(function () { copyBtn.textContent = 'Copy link'; }, 1500);
+            }).catch(function () {
+              copyBtn.textContent = 'Failed';
+              setTimeout(function () { copyBtn.textContent = 'Copy link'; }, 1500);
+            });
+          });
+        }
+      });
+    </script>
+    <style is:global>
+      .actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+      .actions button,
+      .actions .heart-btn {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+        cursor: pointer;
+        border: 1px solid #333;
+        border-radius: 0.375rem;
+        background: #fff;
+      }
+      .actions button:hover,
+      .actions .heart-btn:hover {
+        background: #f0f0f0;
+      }
+    </style>
+  </body>
+</html>
